@@ -35,6 +35,11 @@ const PROBE_CAP_LINE_SOLVES = 600;
 // budget allows that; the per-round stall rule below stops hopeless puzzles
 // from burning it.
 const PROBE_ATTEMPTS_PER_CELL = 8;
+// A probe round that fixes fewer than this many cells, and less than 1 in
+// PROBE_STALL_FRACTION of what was unknown, means the puzzle is not
+// cascading under single-cell probing: stop instead of burning the wall.
+const PROBE_STALL_MIN_FIXES = 8;
+const PROBE_STALL_FRACTION = 50;
 // DFS node budget per puzzle, scaled by puzzle area. DFS only ever has to
 // finish puzzles probing nearly solved (a handful of nodes); a puzzle that
 // needs thousands of guesses is not going to be solved inside any budget
@@ -322,7 +327,7 @@ function solveOne(W: number, H: number, rows: number[][], cols: number[][]): Int
       // only burn the wall budget. Keep going while a round fixes at least
       // 8 cells or 2% of what was unknown when the round started.
       const fixed = cells.length - unknownCount(g);
-      if (fixed < 8 && fixed * 50 < cells.length) return;
+      if (fixed < PROBE_STALL_MIN_FIXES && fixed * PROBE_STALL_FRACTION < cells.length) return;
       if (!changedAny) return;
     }
   }
